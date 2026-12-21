@@ -3,18 +3,23 @@ stages:
 
 demoblaze-test-grid-job:
   stage: test
+  tags:
+    - local-linux
   image: docker:27
   services:
-    - docker:27-dind
+    - name: docker:27-dind
+      alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
   before_script:
     - apk add --no-cache bash
+    - docker info
     - cd "3-test-demoblaze-(grid)"
     - |
       cat << EOF > .env
@@ -27,5 +32,5 @@ demoblaze-test-grid-job:
   script:
     - bash ./run_tests_with_novnc.sh
   after_script:
-    - cd "3-test-demoblaze-(grid)"
+    - cd "$CI_PROJECT_DIR/3-test-demoblaze-(grid)"
     - docker compose down --remove-orphans || true
