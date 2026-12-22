@@ -1,8 +1,9 @@
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from config.web_driver_wait_config import WebDriverWaitConfig
+from helper.enum.sort_column_enum import SortColumn
 from helper.enum.table_limit_enum import TableLimit
 from object.questions import QuestionsObject
-
 
 class QuestionsFunction:
     def __init__(self, driver):
@@ -39,8 +40,8 @@ class QuestionsFunction:
     def search_question(self, query):
         search_input = self.wait.wait(EC.element_to_be_clickable, self.questionsObjects.SearchInput)
         search_input.click()
-        search_input.clear()
-        search_input = self.wait.wait(EC.element_to_be_clickable, self.questionsObjects.SearchInput)
+        search_input.send_keys(Keys.CONTROL + "a")
+        search_input.send_keys(Keys.BACKSPACE)
         search_input.send_keys(query)
 
     def clear_search(self):
@@ -73,6 +74,10 @@ class QuestionsFunction:
 
     def go_to_previous_page(self):
         self.wait.wait(EC.element_to_be_clickable, self.questionsObjects.PreviousPageButton).click()
+
+    def sort_by(self, column: SortColumn, clicks: int = 1):
+        for _ in range(clicks):
+            self.wait.wait(EC.element_to_be_clickable, self.questionsObjects.sort_button(column)).click()
 
     def is_question_visible(self, text):
         return self.wait.wait(EC.visibility_of_element_located, self.questionsObjects.table_row_by_text(text)) is not None

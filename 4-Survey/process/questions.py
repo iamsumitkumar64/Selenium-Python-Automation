@@ -1,5 +1,6 @@
 from data.question_data import QuestionData
 from function.questions import QuestionsFunction
+from helper.enum.sort_column_enum import SortColumn
 from helper.enum.table_limit_enum import TableLimit
 from model.question_model import QuestionModel
 import time
@@ -36,6 +37,16 @@ class QuestionsProcess:
         self.questionsFunction.toggle_show_deleted()
         time.sleep(1)
         self.questionsFunction.toggle_show_deleted()
+        time.sleep(1)
+
+        # Sorting (asc -> desc -> reset)
+        self.questionsFunction.sort_by(SortColumn.NAME, clicks=3)
+        time.sleep(1)
+        self.questionsFunction.sort_by(SortColumn.TYPE, clicks=3)
+        time.sleep(1)
+        self.questionsFunction.sort_by(SortColumn.ABBREVIATION, clicks=3)
+        time.sleep(1)
+        self.questionsFunction.sort_by(SortColumn.MODIFIED, clicks=3)
         time.sleep(1)
 
         # Pagination

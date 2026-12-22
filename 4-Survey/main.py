@@ -3,6 +3,7 @@ from config.driver_config import DriverConfig
 from config.env_config import EnvConfig
 from process.google_auth import GoogleAuthProcess
 from process.questions import QuestionsProcess
+from process.surveys import SurveysProcess
 import time
 
 class TestSurvey:
@@ -16,6 +17,9 @@ class TestSurvey:
 
         questionsProcess = QuestionsProcess(self.driver)
         questionsProcess.process()
+
+        surveysProcess = SurveysProcess(self.driver)
+        surveysProcess.process()
 
         googleAuthProcess.logout()
 

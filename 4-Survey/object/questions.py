@@ -38,5 +38,10 @@ class QuestionsObject:
         return (By.XPATH, f"//li[normalize-space()='{value}']")
 
     @staticmethod
+    def sort_button(column):
+        col_val = column.value if isinstance(column, Enum) else column
+        return (By.XPATH, f"//th[contains(., '{col_val}')]//span[contains(@class, 'MuiTableSortLabel-root')]")
+
+    @staticmethod
     def table_row_by_text(text):
         return (By.XPATH, f"//table//tbody//tr[contains(., '{text}')]")
