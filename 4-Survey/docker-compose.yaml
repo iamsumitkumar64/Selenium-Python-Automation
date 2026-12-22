@@ -1,0 +1,49 @@
+services:
+  selenium-hub:
+    image: selenium/hub:4
+    ports:
+      - "4444:4444"
+      - "4442:4442"
+      - "4443:4443"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4444/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  chrome-node:
+    image: selenium/node-chrome:4
+    shm_size: 2gb
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+    ports:
+      - "7900:7900"
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_MAX_SESSIONS=2
+      - SE_NODE_SESSION_TIMEOUT=300
+      - SE_VNC_NO_PASSWORD=1
+
+  survey-test:
+    build:
+      context: .
+      dockerfile: dockerfile
+    env_file:
+      - .env
+    environment:
+      - SELENIUM_GRID_URL=http://selenium-hub:4444/wd/hub
+    stdin_open: true
+    tty: true
+    command: sleep infinity
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+      chrome-node:
+        condition: service_started
+    volumes:
+      - ./screenshots:/app/screenshots
+      - ./Reports:/app/Reports
+    # command: uv run ./main.py
